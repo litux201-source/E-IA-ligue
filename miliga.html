@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>FC 26 Master League | Plantillas Completas</title>
+    <style>
+        :root { --rojo: #c0392b; --azul: #2980b9; --dorado: #f1c40f; --oscuro: #2c3e50; --nieve: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--nieve); margin: 0; color: #333; }
+        header { background: var(--oscuro); color: white; padding: 20px; text-align: center; border-bottom: 5px solid var(--dorado); }
+        
+        nav { background: #333; display: flex; justify-content: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 1000; }
+        nav button { background: none; border: none; color: white; padding: 15px 18px; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 12px; }
+        nav button:hover { background: var(--rojo); }
+
+        .container { max-width: 1100px; margin: 20px auto; padding: 0 20px; }
+        .section { display: none; animation: fadeIn 0.4s; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        table { width: 100%; background: white; border-collapse: collapse; border-radius: 8px; overflow: hidden; margin-bottom: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        th, td { padding: 10px; text-align: center; border-bottom: 1px solid #eee; font-size: 14px; }
+        th { background: var(--oscuro); color: white; }
+
+        .grid-equipos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        .card-equipo { background: white; padding: 15px; border-radius: 8px; text-align: center; cursor: pointer; border-bottom: 3px solid var(--rojo); transition: 0.3s; }
+        .card-equipo:hover { transform: translateY(-5px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+        .rating { background: #000; color: #fff; padding: 2px 6px; border-radius: 4px; font-weight: bold; font-size: 0.85rem; }
+        .rating-gold { background: var(--dorado); color: #000; }
+        .btn-atras { background: var(--oscuro); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-bottom: 15px; }
+        .match-box { background: white; padding: 10px; border-radius: 8px; margin-bottom: 5px; border-left: 5px solid var(--dorado); }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>E-ia ligue🔺</h1>
+</header>
+
+<nav>
+    <button onclick="show('s-liga')">Liga</button>
+    <button onclick="show('s-champions')">Champions</button>
+    <button onclick="show('s-copa')">Copa del Rey</button>
+    <button onclick="show('s-partidos')">Resultados</button>
+    <button onclick="show('s-stats')">Pichichi/Asis</button>
+    <button onclick="show('s-plantillas')">Plantillas Completas</button>
+</nav>
+
+<div class="container">
+    <div id="s-liga" class="section active">
+        <h2>🇪🇸 Tabla de Posiciones</h2>
+        <table id="t-liga"><thead><tr><th>Pos</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>PTS</th></tr></thead><tbody id="b-liga"></tbody></table>
+    </div>
+
+    <div id="s-champions" class="section">
+        <h2>🇪🇺 Fase de Grupos Champions</h2>
+        <div id="grupos-container"></div>
+    </div>
+
+    <div id="s-copa" class="section">
+        <h2>🏆 Copa del Rey - Eliminatorias</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;" id="b-copa"></div>
+    </div>
+
+    <div id="s-partidos" class="section">
+        <h2>📅 Historial de Partidos</h2>
+        <div id="b-partidos"></div>
+    </div>
+
+    <div id="s-stats" class="section">
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="flex:1; min-width: 300px;"><h3>⚽ Goleadores</h3><table><thead><tr><th>Jugador</th><th>Goles</th></tr></thead><tbody id="b-pichichi"></tbody></table></div>
+            <div style="flex:1; min-width: 300px;"><h3>👟 Asistentes</h3><table><thead><tr><th>Jugador</th><th>Asistencias</th></tr></thead><tbody id="b-asistencias"></tbody></table></div>
+        </div>
+    </div>
+
+    <div id="s-plantillas" class="section">
+        <h2>🛡️ Selecciona un Equipo</h2>
+        <div class="grid-equipos" id="grid-equipos"></div>
+    </div>
+
+    <div id="s-detalle-plantilla" class="section">
+        <button class="btn-atras" onclick="show('s-plantillas')">← Volver</button>
+        <h2 id="titulo-plantilla"></h2>
+        <table>
+            <thead><tr><th>Media</th><th>Dorsal</th><th>Jugador</th><th>Posición</th><th>G / A</th></tr></thead>
+            <tbody id="b-detalle-plantilla"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const PLANTILLAS_DATOS = {
+    "Real Madrid": [
+        {m:91, n:9, j:"Mbappé", p:"DC"}, {m:90, n:7, j:"Vinícius Jr", p:"EI"}, {m:90, n:5, j:"Bellingham", p:"MC"},
+        {m:89, n:1, j:"Courtois", p:"POR"}, {m:88, n:22, j:"Rüdiger", p:"DFC"}, {m:88, n:15, j:"Valverde", p:"MC"},
+        {m:86, n:11, j:"Rodrygo", p:"ED"}, {m:86, n:10, j:"Modric", p:"MC"}, {m:86, n:3, j:"Militao", p:"DFC"},
+        {m:85, n:2, j:"Carvajal", p:"LD"}, {m:84, n:23, j:"Mendy", p:"LI"}, {m:84, n:18, j:"Tchouaméni", p:"MCD"}
+    ],
+    "Barcelona": [
+        {m:89, n:9, j:"Lewandowski", p:"DC"}, {m:89, n:1, j:"Ter Stegen", p:"POR"}, {m:88, n:19, j:"Lamine Yamal", p:"ED"},
+        {m:87, n:8, j:"Pedri", p:"MC"}, {m:87, n:21, j:"De Jong", p:"MC"}, {m:86, n:11, j:"Raphinha", p:"EI"},
+        {m:86, n:4, j:"Araujo", p:"DFC"}, {m:86, n:6, j:"Gavi", p:"MC"}, {m:85, n:23, j:"Koundé", p:"LD"},
+        {m:84, n:5, j:"Iñigo Martínez", p:"DFC"}, {m:83, n:17, j:"Casadó", p:"MCD"}, {m:83, n:3, j:"Balde", p:"LI"}
+    ],
+    "Manchester City": [
+        {m:91, n:9, j:"Haaland", p:"DC"}, {m:91, n:16, j:"Rodri", p:"MCD"}, {m:90, n:17, j:"De Bruyne", p:"MC"},
+        {m:89, n:47, j:"Foden", p:"EI"}, {m:89, n:31, j:"Ederson", p:"POR"}, {m:88, n:3, j:"Rúben Dias", p:"DFC"},
+        {m:88, n:20, j:"Bernardo Silva", p:"MC"}, {m:86, n:5, j:"Stones", p:"DFC"}, {m:86, n:2, j:"Walker", p:"LD"},
+        {m:85, n:24, j:"Gvardiol", p:"LI"}, {m:85, n:10, j:"Grealish", p:"EI"}, {m:84, n:11, j:"Doku", p:"ED"}
+    ],
+    "Liverpool": [
+        {m:89, n:11, j:"Salah", p:"ED"}, {m:89, n:4, j:"Van Dijk", p:"DFC"}, {m:88, n:1, j:"Alisson", p:"POR"},
+        {m:87, n:66, j:"Alexander-Arnold", p:"LD"}, {m:87, n:10, j:"Mac Allister", p:"MC"}, {m:86, n:7, j:"Luis Díaz", p:"EI"},
+        {m:85, n:8, j:"Szoboszlai", p:"MC"}, {m:84, n:18, j:"Gakpo", p:"DC"}, {m:84, n:20, j:"Diogo Jota", p:"DC"},
+        {m:83, n:5, j:"Konaté", p:"DFC"}, {m:83, n:26, j:"Robertson", p:"LI"}, {m:81, n:38, j:"Gravenberch", p:"MCD"}
+    ],
+    "Bayern": [
+        {m:90, n:9, j:"Harry Kane", p:"DC"}, {m:88, n:1, j:"Neuer", p:"POR"}, {m:87, n:42, j:"Musiala", p:"MP"},
+        {m:87, n:6, j:"Kimmich", p:"LD"}, {m:86, n:10, j:"Sané", p:"ED"}, {m:85, n:25, j:"Müller", p:"MP"},
+        {m:85, n:6, j:"Upamecano", p:"DFC"}, {m:84, n:3, j:"Kim Min Jae", p:"DFC"}, {m:84, n:19, j:"Davies", p:"LI"},
+        {m:84, n:11, j:"Coman", p:"EI"}, {m:84, n:7, j:"Gnabry", p:"ED"}, {m:83, n:16, j:"Palhinha", p:"MCD"}
+    ],
+    "Arsenal": [
+        {m:89, n:8, j:"Odegaard", p:"MC"}, {m:87, n:7, j:"Saka", p:"ED"}, {m:87, n:4, j:"Saliba", p:"DFC"},
+        {m:87, n:41, j:"Declan Rice", p:"MCD"}, {m:86, n:29, j:"Havertz", p:"DC"}, {m:86, n:6, j:"Gabriel", p:"DFC"},
+        {m:85, n:22, j:"Raya", p:"POR"}, {m:84, n:11, j:"Martinelli", p:"EI"}, {m:83, n:12, j:"Timber", p:"LD"},
+        {m:82, n:5, j:"Thomas Partey", p:"MC"}, {m:82, n:19, j:"Trossard", p:"EI"}, {m:81, n:33, j:"Calafiori", p:"LI"}
+    ],
+    "PSG": [
+        {m:88, n:99, j:"Donnarumma", p:"POR"}, {m:87, n:5, j:"Marquinhos", p:"DFC"}, {m:86, n:10, j:"Dembélé", p:"ED"},
+        {m:85, n:2, j:"Achraf Hakimi", p:"LD"}, {m:84, n:29, j:"Barcola", p:"EI"}, {m:84, n:8, j:"Fabián Ruiz", p:"MC"},
+        {m:84, n:17, j:"Vitinha", p:"MC"}, {m:84, n:21, j:"Lucas Hernández", p:"DFC"}, {m:83, n:25, j:"Nuno Mendes", p:"LI"},
+        {m:82, n:9, j:"Gonçalo Ramos", p:"DC"}, {m:81, n:33, j:"Zaïre-Emery", p:"MC"}
+    ],
+    "Chelsea": [
+        {m:85, n:20, j:"Cole Palmer", p:"MP"}, {m:84, n:8, j:"Enzo Fernández", p:"MC"}, {m:83, n:25, j:"Caicedo", p:"MCD"},
+        {m:83, n:1, j:"Robert Sánchez", p:"POR"}, {m:82, n:15, j:"Jackson", p:"DC"}, {m:82, n:7, j:"Pedro Neto", p:"ED"},
+        {m:82, n:11, j:"Madueke", p:"ED"}, {m:82, n:3, j:"Cucurella", p:"LI"}, {m:81, n:6, j:"Colwill", p:"DFC"},
+        {m:81, n:29, j:"Fofana", p:"DFC"}, {m:80, n:27, j:"Malo Gusto", p:"LD"}
+    ],
+    "Borussia Dortmund": [
+        {m:85, n:1, j:"Kobel", p:"POR"}, {m:84, n:10, j:"Brandt", p:"MP"}, {m:83, n:20, j:"Sabitzer", p:"MC"},
+        {m:83, n:4, j:"Schlotterbeck", p:"DFC"}, {m:82, n:9, j:"Guirassy", p:"DC"}, {m:82, n:25, j:"Süle", p:"DFC"},
+        {m:81, n:21, j:"Malen", p:"ED"}, {m:81, n:27, j:"Adeyemi", p:"EI"}, {m:81, n:13, j:"Pascal Groß", p:"MC"},
+        {m:80, n:23, j:"Emre Can", p:"MCD"}, {m:80, n:5, j:"Bensebaini", p:"LI"}
+    ],
+    "Atlético de Madrid": [
+        {m:87, n:13, j:"Oblak", p:"POR"}, {m:87, n:7, j:"Griezmann", p:"DC"}, {m:84, n:2, j:"Giménez", p:"DFC"},
+        {m:83, n:19, j:"Julián Álvarez", p:"DC"}, {m:83, n:5, j:"De Paul", p:"MC"}, {m:83, n:14, j:"Marcos Llorente", p:"LD"},
+        {m:83, n:6, j:"Koke", p:"MC"}, {m:83, n:4, j:"Gallagher", p:"MC"}, {m:82, n:9, j:"Sorloth", p:"DC"},
+        {m:81, n:16, j:"Molina", p:"LD"}, {m:81, n:24, j:"Le Normand", p:"DFC"}, {m:81, n:12, j:"Lino", p:"LI"}
+    ],
+    "Inter de Milán": [
+        {m:89, n:10, j:"Lautaro Martínez", p:"DC"}, {m:87, n:23, j:"Barella", p:"MC"}, {m:86, n:95, j:"Bastoni", p:"DFC"},
+        {m:86, n:1, j:"Sommer", p:"POR"}, {m:85, n:20, j:"Calhanoglu", p:"MC"}, {m:84, n:15, j:"Acerbi", p:"DFC"},
+        {m:84, n:32, j:"Dimarco", p:"LI"}, {m:83, n:2, j:"Dumfries", p:"LD"}, {m:83, n:9, j:"Thuram", p:"DC"},
+        {m:83, n:22, j:"Mkhitaryan", p:"MC"}, {m:82, n:28, j:"Pavard", p:"DFC"}
+    ],
+    "Betis": [
+        {m:83, n:22, j:"Isco", p:"MP"}, {m:81, n:13, j:"Rui Silva", p:"POR"}, {m:81, n:20, j:"Lo Celso", p:"MP"},
+        {m:80, n:5, j:"Bartra", p:"DFC"}, {m:80, n:6, j:"Forals", p:"ED"}, {m:80, n:9, j:"Chimy Ávila", p:"DC"},
+        {m:79, n:21, j:"Marc Roca", p:"MCD"}, {m:79, n:18, j:"Johnny Cardoso", p:"MCD"}, {m:78, n:2, j:"Bellerín", p:"LD"},
+        {m:78, n:3, j:"Diego Llorente", p:"DFC"}, {m:78, n:15, j:"Perraud", p:"LI"}, {m:77, n:16, j:"Abde", p:"EI"}
+    ],
+    "Galatasaray": [
+        {m:84, n:45, j:"Osimhen", p:"DC"}, {m:83, n:9, j:"Icardi", p:"DC"}, {m:80, n:1, j:"Muslera", p:"POR"},
+        {m:80, n:5, j:"Davinson Sánchez", p:"DFC"}, {m:80, n:34, j:"Lucas Torreira", p:"MCD"}, {m:79, n:10, j:"Mertens", p:"MP"},
+        {m:79, n:7, j:"Ziyech", p:"ED"}, {m:78, n:53, j:"Baris Yilmaz", p:"EI"}, {m:78, n:18, j:"Sara", p:"MC"},
+        {m:77, n:23, j:"Ayhan", p:"DFC"}, {m:77, n:42, j:"Bardakci", p:"DFC"}, {m:76, n:6, j:"Davinson", p:"DFC"}
+    ],
+    "Santa Claus": [
+        {m:62, n:9, j:"Salmela", p:"DC"}, {m:60, n:10, j:"Abuhamda", p:"MC"}, {m:58, n:1, j:"Inkeroinen", p:"POR"},
+        {m:55, n:37, j:"D. Salmela", p:"DFC"}, {m:54, n:5, j:"Elfstrom", p:"DFC"}, {m:53, n:8, j:"North", p:"MC"},
+        {m:53, n:7, j:"Rudolph", p:"ED"}, {m:52, n:11, j:"Vixen", p:"EI"}, {m:51, n:3, j:"Snow", p:"LI"},
+        {m:51, n:2, j:"Ice", p:"LD"}, {m:50, n:4, j:"Tundra", p:"MCD"}
+    ],
+    "Parla": [{m:0, n:10, j:"Pichichi Parla", p:"DC"}],
+    "Equipo de Hugo": [{m:0, n:10, j:"Hugo", p:"DC"}]
+};
+
+const GRUPOS = {
+    "Grupo A": ["Equipo de Hugo", "Parla", "Arsenal", "Bayern"],
+    "Grupo B": ["Chelsea", "Liverpool", "Inter de Milán", "Barcelona"],
+    "Grupo C": ["Galatasaray", "PSG", "Real Madrid", "Santa Claus"],
+    "Grupo D": ["Manchester City", "Atlético de Madrid", "Betis", "Borussia Dortmund"]
+};
+
+const OCTAVOS_COPA = [
+    ["Parla", "Inter de Milán"], ["Arsenal", "Santa Claus"], ["Liverpool", "Barcelona"], 
+    ["Galatasaray", "Atlético de Madrid"], ["Bayern", "PSG"], ["Chelsea", "Manchester City"], 
+    ["Betis", "Borussia Dortmund"], ["Real Madrid", "Equipo de Hugo"]
+];
+
+let PARTIDOS = []; // Aquí se añadirán los resultados
+
+function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function process() {
+    let liga = {}, champ = {}, gGoles = {}, gAsis = {};
+    const todos = [...new Set(Object.values(GRUPOS).flat())];
+    todos.forEach(e => {
+        const r = { pj:0, g:0, e:0, p:0, gf:0, gc:0, pts:0 };
+        liga[e] = {...r}; champ[e] = {...r};
+    });
+
+    PARTIDOS.forEach(p => {
+        p.golesL.concat(p.golesV).forEach(j => gGoles[j] = (gGoles[j] || 0) + 1);
+        p.asisL.concat(p.asisV).forEach(j => gAsis[j] = (gAsis[j] || 0) + 1);
+        let db = (p.comp === 'LIGA') ? liga : (p.comp === 'CHAMPIONS' ? champ : null);
+        if(db && db[p.local]) {
+            let el = db[p.local], ev = db[p.visit];
+            el.pj++; ev.pj++; el.gf += p.gl; el.gc += p.gv; ev.gf += p.gv; ev.gc += p.gl;
+            if(p.gl > p.gv) { el.g++; el.pts += 3; ev.p++; }
+            else if(p.gl < p.gv) { ev.g++; ev.pts += 3; el.p++; }
+            else { el.e++; ev.e++; el.pts += 1; ev.pts += 1; }
+        }
+    });
+
+    render(liga, champ, gGoles, gAsis);
+}
+
+function render(liga, champ, gG, gA) {
+    document.getElementById('b-liga').innerHTML = Object.keys(liga).sort((a,b)=>liga[b].pts - liga[a].pts).map((n,i)=>`<tr><td>${i+1}</td><td>${n}</td><td>${liga[n].pj}</td><td>${liga[n].g}</td><td>${liga[n].e}</td><td>${liga[n].p}</td><td>${liga[n].gf}</td><td><b>${liga[n].pts}</b></td></tr>`).join('');
+    
+    let hC = "";
+    for(let g in GRUPOS) {
+        hC += `<h3>${g}</h3><table><thead><tr><th>Equipo</th><th>PTS</th></tr></thead><tbody>`;
+        GRUPOS[g].sort((a,b)=>champ[b].pts-champ[a].pts).forEach(n => hC += `<tr><td>${n}</td><td><b>${champ[n].pts}</b></td></tr>`);
+        hC += `</tbody></table>`;
+    }
+    document.getElementById('grupos-container').innerHTML = hC;
+
+    document.getElementById('b-copa').innerHTML = OCTAVOS_COPA.map(m=>`<div class="cup-match"><b>${m[0]}</b> vs <b>${m[1]}</b></div>`).join('');
+    document.getElementById('b-pichichi').innerHTML = Object.entries(gG).sort((a,b)=>b[1]-a[1]).map(e=>`<tr><td>${e[0]}</td><td><b>${e[1]}</b></td></tr>`).join('');
+    document.getElementById('b-asistencias').innerHTML = Object.entries(gA).sort((a,b)=>b[1]-a[1]).map(e=>`<tr><td>${e[0]}</td><td><b>${e[1]}</b></td></tr>`).join('');
+    
+    document.getElementById('grid-equipos').innerHTML = Object.keys(PLANTILLAS_DATOS).map(e => `<div class="card-equipo" onclick="verPlantilla('${e}', ${JSON.stringify(gG)}, ${JSON.stringify(gA)})"><b>${e}</b></div>`).join('');
+}
+
+function verPlantilla(eq, gG, gA) {
+    document.getElementById('titulo-plantilla').innerText = eq;
+    const lista = PLANTILLAS_DATOS[eq] || [];
+    document.getElementById('b-detalle-plantilla').innerHTML = lista.map(j => `
+        <tr>
+            <td><span class="rating ${j.m >= 85 ? 'rating-gold' : ''}">${j.m || '??'}</span></td>
+            <td>${j.n}</td>
+            <td><strong>${j.j}</strong></td>
+            <td>${j.p}</td>
+            <td><b>${gG[j.j] || 0} G / ${gA[j.j] || 0} A</b></td>
+        </tr>
+    `).join('');
+    show('s-detalle-plantilla');
+}
+
+function renderPartidos() {
+    // Implementación simple para ver resultados registrados
+    document.getElementById('b-partidos').innerHTML = PARTIDOS.map(p => `<div class="match-box"><b>${p.local}</b> ${p.gl} - ${p.gv} <b>${p.visit}</b> (${p.comp})</div>`).join('') || "No hay partidos jugados.";
+}
+
+window.onload = () => { process(); renderPartidos(); };
+</script>
+</body>
+</html>
